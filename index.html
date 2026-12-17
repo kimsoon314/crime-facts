@@ -1161,27 +1161,44 @@ function renderCats() {
   }
 }
 
-function matchCrime(crime, q) {
-  if (activeCat !== "전체" && crime.cat !== activeCat) return false;
-  if (!q) return true;
+// 높을수록 우선: 100 죄명 완전일치 > 80 죄명 앞부분 > 60 죄명 포함 > 40 태그 > 20 법조문, 0은 제외
+function getMatchScore(crime, q) {
+  if (activeCat !== "전체" && crime.cat !== activeCat) return 0;
+  if (!q) return 1;
   const normQ = q.replace(/\s+/g, "").toLowerCase();
-  const target = (crime.name + " " + crime.law + " " + crime.tags).toLowerCase();
-  if (target.replace(/\s+/g, "").includes(normQ)) return true;
-  if (isOnlyChoseong(normQ)) {
-    const nameCho = toChoseong(crime.name.replace(/\s+/g, ""));
-    const tagsCho = toChoseong(crime.tags.replace(/\s+/g, ""));
-    if (nameCho.includes(normQ) || tagsCho.includes(normQ)) return true;
-  }
-  return false;
+  const nameNorm = crime.name.replace(/\s+/g, "").toLowerCase();
+  const lawNorm = crime.law.replace(/\s+/g, "").toLowerCase();
+  const tagsNorm = crime.tags.replace(/\s+/g, "").toLowerCase();
+  const choOnly = isOnlyChoseong(normQ);
+  const nameCho = choOnly ? toChoseong(nameNorm) : "";
+  const tagsCho = choOnly ? toChoseong(tagsNorm) : "";
+
+  if (nameNorm === normQ || (choOnly && nameCho === normQ)) return 100;
+  if (nameNorm.startsWith(normQ) || (choOnly && nameCho.startsWith(normQ))) return 80;
+  if (nameNorm.includes(normQ) || (choOnly && nameCho.includes(normQ))) return 60;
+  if (tagsNorm.includes(normQ) || (choOnly && tagsCho.includes(normQ))) return 40;
+  if (lawNorm.includes(normQ)) return 20;
+  return 0;
+}
+
+function matchCrime(crime, q) {
+  return getMatchScore(crime, q) > 0;
 }
 
 function renderGrid() {
-  const filtered = CRIMES.filter(c => matchCrime(c, query));
-  filtered.sort((a, b) => {
-    const favDiff = (isFav(b.id) ? 1 : 0) - (isFav(a.id) ? 1 : 0);
+  const scored = CRIMES
+    .map(c => ({ crime: c, score: getMatchScore(c, query) }))
+    .filter(x => x.score > 0);
+  scored.sort((a, b) => {
+    if (query) {
+      const scoreDiff = b.score - a.score;
+      if (scoreDiff !== 0) return scoreDiff;
+    }
+    const favDiff = (isFav(b.crime.id) ? 1 : 0) - (isFav(a.crime.id) ? 1 : 0);
     if (favDiff !== 0) return favDiff;
-    return a.name.localeCompare(b.name, "ko");
+    return a.crime.name.localeCompare(b.crime.name, "ko");
   });
+  const filtered = scored.map(x => x.crime);
 
   countText.textContent = filtered.length === CRIMES.length
     ? `전체 ${filtered.length}개 죄명`
