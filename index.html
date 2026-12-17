@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>발생보고 범죄사실</title>
+<style>
+  /* ============================================================
+     실무 매뉴얼 톤 — 잉크 남색 · 헤어라인 · 표(table) 밀도
+     ============================================================ */
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-sub: #f5f7fa;
+    --border: #dde3ec;
+    --border-strong: #c8d2e0;
+    --text: #0e1726;
+    --text-sub: #3d4a5f;
+    --text-muted: #74809a;
+    --navy-fill: #122c4f;
+    --navy-soft: #e9eef7;
+    --spine: #22406b;
+    --accent: #1d4ed8;
+    --accent-hover: #1b45bd;
+    --ok: #0f7a5a;
+    --ok-soft: #e2f4ec;
+    --star: #b8860b;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --ring: rgba(29, 78, 216, 0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0a1018;
+      --surface: #111a28;
+      --surface-sub: #0d1622;
+      --border: #22303f;
+      --border-strong: #31465c;
+      --text: #eef2f7;
+      --text-sub: #c3cddb;
+      --text-muted: #8b98ab;
+      --navy-fill: #2f5384;
+      --navy-soft: #182a41;
+      --spine: #4b6f9c;
+      --accent: #4d8bf5;
+      --accent-hover: #6ba3ff;
+      --ok: #34d399;
+      --ok-soft: #0d3428;
+      --star: #f0b429;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --ring: rgba(77, 139, 245, 0.22);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 14px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+    border-top: 3px solid var(--navy-fill);
+  }
+  button, input { font-family: inherit; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 8px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* Header — 한 줄, 얇게 */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 8px; flex-wrap: nowrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+  .badge-law {
+    width: 30px; height: 30px; border-radius: 7px;
+    background: var(--navy-fill); color: #fff;
+    display: grid; place-items: center; font-size: 15px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .brand > div { min-width: 0; }
+  h1 {
+    margin: 0; font-size: 18px; font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Search */
+  .search-box {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--bg);
+    padding: 2px 0 5px;
+  }
+  .search-inner { position: relative; display: flex; align-items: center; }
+  .search-icon {
+    position: absolute; left: 12px; color: var(--text-muted);
+    pointer-events: none; font-size: 14px; line-height: 1;
+  }
+  #searchInput {
+    width: 100%;
+    padding: 10px 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    outline: none;
+    -webkit-appearance: none; appearance: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  #searchInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+  #searchInput::placeholder { color: var(--text-muted); font-size: 12.5px; letter-spacing: -0.01em; }
+  #searchInput::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  .clear-btn {
+    position: absolute; right: 7px;
+    width: 24px; height: 24px; border-radius: 50%;
+    border: none; background: var(--surface-sub); color: var(--text-sub);
+    font-size: 11px; line-height: 1; cursor: pointer; display: none; place-items: center;
+  }
+  .clear-btn.show { display: grid; }
+
+  /* Category chips */
+  .cats {
+    display: flex; gap: 5px; overflow-x: auto; padding: 5px 0 2px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex-shrink: 0;
+    padding: 4px 10px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-sub); font-size: 12.5px; font-weight: 600;
+    letter-spacing: -0.01em; cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .cat-chip.active {
+    background: var(--navy-fill); color: #fff;
+    border-color: var(--navy-fill); font-weight: 700;
+  }
+
+  /* Quick Age Bar — 실무용 한 줄 스트립 */
+  .age-bar {
+    margin-top: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 5px 10px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .age-left {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 700; color: var(--text-sub);
+    letter-spacing: -0.01em; flex-shrink: 0;
+  }
+  .age-input {
+    width: 142px; padding: 5px 8px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface-sub);
+    color: var(--text); font-size: 12.5px; font-weight: 600;
+    outline: none; letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .age-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--ring); }
+  .age-input::placeholder { font-weight: 400; font-size: 11.5px; color: var(--text-muted); letter-spacing: 0; }
+  .age-result {
+    font-size: 12.5px; font-weight: 700; color: var(--accent);
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    margin-left: auto; letter-spacing: -0.01em;
+  }
+  .age-result.muted { font-weight: 500; font-size: 11.5px; color: var(--text-muted); }
+  .age-tag {
+    font-size: 10px; padding: 1px 6px; border-radius: 4px;
+    background: var(--navy-soft); color: var(--accent); font-weight: 700;
+  }
+
+  /* Index list */
+  .count-bar {
+    font-size: 11px; color: var(--text-muted);
+    margin: 7px 2px 6px;
+    display: flex; justify-content: space-between; align-items: center;
+    letter-spacing: 0.01em;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    .wrap { padding: 14px 18px calc(32px + env(safe-area-inset-bottom)); }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  }
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--spine);
+    border-radius: 8px;
+    padding: 10px 12px 10px 11px;
+    cursor: pointer;
+    display: flex; flex-direction: column; gap: 2px;
+    box-shadow: none;
+    transition: border-color 0.12s, background 0.12s, transform 0.08s;
+  }
+  .card:active { transform: scale(0.994); background: var(--surface-sub); }
+  .card:hover { border-color: var(--border-strong); border-left-color: var(--accent); }
+  .card:has(.star-btn.fav) { border-left-color: var(--star); }
+  .card-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 8px; min-width: 0;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; letter-spacing: -0.02em;
+    line-height: 1.3; word-break: keep-all; min-width: 0;
+  }
+  .star-btn {
+    border: none; background: none;
+    padding: 4px; margin: -3px -2px -3px 0;
+    font-size: 14px; line-height: 1; cursor: pointer;
+    color: var(--text-muted); opacity: 0.45; flex-shrink: 0;
+  }
+  .star-btn.fav { color: var(--star); opacity: 1; }
+  .card-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; font-size: 11.5px; color: var(--text-muted); min-width: 0;
+  }
+  .card-law {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    letter-spacing: -0.01em; min-width: 0;
+  }
+  .card-cnt {
+    background: var(--navy-soft); color: var(--accent);
+    padding: 1px 6px; border-radius: 4px; font-weight: 700;
+    font-size: 10.5px; flex-shrink: 0; letter-spacing: 0;
+  }
+  .empty {
+    grid-column: 1 / -1; text-align: center; padding: 44px 16px;
+    color: var(--text-muted); font-size: 13px;
+  }
+
+  /* Detail Full Page */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50;
+    background: var(--bg);
+    display: none; align-items: stretch; justify-content: stretch;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; height: 100%; max-width: none; max-height: none;
+    background: var(--bg);
+    border-top: 3px solid var(--navy-fill);
+    border-radius: 0;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    background: var(--surface);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .modal-head-inner {
+    width: 100%; max-width: 820px; margin: 0 auto;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .modal-head-inner > div { min-width: 0; flex: 1; }
+  .modal-title {
+    margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.03em;
+    line-height: 1.25; word-break: keep-all;
+  }
+  .modal-law {
+    font-size: 11px; color: var(--text-muted); margin-top: 1px;
+    letter-spacing: -0.01em; line-height: 1.35;
+  }
+  .close-btn {
+    border: 1px solid var(--border); background: var(--surface-sub); color: var(--text);
+    height: 32px; padding: 0 10px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 700; line-height: 1; cursor: pointer; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .modal-body {
+    width: 100%; max-width: 820px; margin: 0 auto;
+    flex: 1;
+    padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
+    overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+    overscroll-behavior: contain;
+  }
+
+  /* Quick Fill */
+  .fill-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 9px; overflow: hidden;
+  }
+  .fill-toggle {
+    width: 100%; background: none; border: none; color: var(--text);
+    padding: 9px 12px; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+  .fill-toggle span.hint { font-weight: 500; color: var(--text-muted); font-size: 11px; letter-spacing: -0.01em; }
+  .fill-fields {
+    display: none; padding: 0 12px 11px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+  }
+  .fill-fields.open { display: grid; }
+  .field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .field.full { grid-column: 1 / -1; }
+  .field label {
+    font-size: 10.5px; color: var(--text-muted); font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .field input {
+    padding: 7px 9px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface-sub); color: var(--text);
+    font-size: 12.5px; letter-spacing: -0.01em; outline: none; min-width: 0;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--ring); }
+  .fill-reset {
+    grid-column: 1 / -1; justify-self: end;
+    border: none; background: none; color: var(--text-muted);
+    font-size: 11px; cursor: pointer; text-decoration: underline;
+    text-underline-offset: 2px; padding: 2px 0;
+  }
+
+  /* Case cards — 판결문 문서 톤 */
+  .ex-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 3px solid var(--spine);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .ex-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 6px;
+  }
+  .ex-label {
+    font-size: 12.5px; font-weight: 700; color: var(--accent);
+    letter-spacing: -0.01em; line-height: 1.35; min-width: 0;
+  }
+  .ex-text {
+    background: var(--surface-sub);
+    border-radius: 6px;
+    padding: 10px 11px;
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+  .ex-actions {
+    margin-top: 8px; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px;
+  }
+  .ex-note {
+    font-size: 10.5px; color: var(--text-muted);
+    letter-spacing: -0.01em; line-height: 1.35;
+  }
+  .copy-btn {
+    border: none; border-radius: 7px;
+    background: var(--accent); color: #fff;
+    padding: 8px 13px; font-size: 12.5px; font-weight: 700;
+    letter-spacing: -0.01em; cursor: pointer; flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: var(--accent-hover); }
+  .copy-btn.copied { background: var(--ok); }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(12px);
+    background: var(--navy-fill); color: #fff;
+    padding: 9px 16px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em;
+    opacity: 0; pointer-events: none; z-index: 100;
+    transition: opacity 0.18s, transform 0.18s;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    max-width: 86vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .card:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="badge-law">⚖</div>
+      <div>
+        <h1>발생보고 범죄사실</h1>
+      </div>
+    </div>
+  </header>
+
+  <div class="search-box">
+    <div class="search-inner">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="search" placeholder="죄명 · 초성 검색 (예: ㅈㄷ · ㅍㅎ)" aria-label="죄명 또는 초성 검색" autocomplete="off">
+      <button id="clearBtn" class="clear-btn" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div id="cats" class="cats"></div>
+    <div class="age-bar">
+      <div class="age-left">
+        <span>생년월일</span>
+        <input id="birthInput" class="age-input" type="tel" inputmode="numeric" maxlength="8" placeholder="970805 / 19970805" autocomplete="off">
+      </div>
+      <div id="ageResult" class="age-result muted">6·8자리 입력</div>
+    </div>
+  </div>
+
+  <div class="count-bar">
+    <span id="countText">전체 32개 죄명</span>
+    <span>★ 눌러 상단 고정</span>
+  </div>
+
+  <div id="grid" class="grid"></div>
+</div>
+
+<!-- Detail Modal -->
+<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-head-inner">
+        <button id="mClose" class="close-btn" aria-label="목록으로">← 목록</button>
+        <div>
+          <h2 id="mTitle" class="modal-title"></h2>
+          <div id="mLaw" class="modal-law"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="fill-box">
+        <button id="fillToggle" class="fill-toggle" type="button">
+          <span>✏️ 간편 빈칸 채우기 <span class="hint">(선택 · 입력 안 하면 빈칸 유지)</span></span>
+          <span id="fillArrow">▾</span>
+        </button>
+        <div id="fillFields" class="fill-fields">
+          <div class="field">
+            <label>일시</label>
+            <input id="fTime" type="text" placeholder="2026. 12. 17. 09:30경">
+          </div>
+          <div class="field">
+            <label>피혐의자</label>
+            <input id="fSuspect" type="text" placeholder="피혐의자 A">
+          </div>
+          <div class="field full">
+            <label>장소</label>
+            <input id="fPlace" type="text" placeholder="인천 연수구 ○○로 ○○에 있는 ○○ 앞">
+          </div>
+          <div class="field">
+            <label>피해자</label>
+            <input id="fVictim" type="text" placeholder="피해자 B(남, 30세)">
+          </div>
+          <div class="field">
+            <label>금액/수치 (선택)</label>
+            <input id="fAmount" type="text" placeholder="시가 합계 5만 원 상당">
+          </div>
+          <button id="fillReset" class="fill-reset" type="button">빈칸 초기화</button>
+        </div>
+      </div>
+      <div id="exList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">복사되었습니다</div>
+
+<script>
+const CHOSEONG = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+function toChoseong(str) {
+  let out = "";
+  for (const ch of str) {
+    const code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) {
+      const idx = Math.floor((code - 0xAC00) / 588);
+      out += CHOSEONG[idx];
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+function isOnlyChoseong(str) {
+  return /^[ㄱ-ㅎ\s]+$/.test(str);
+}
+
+const CATEGORIES = ["전체", "폭력·협박", "절도·재산", "교통", "공무·질서", "성·스토킹·가정", "기타"];
+
+const CRIMES = [
+  {
+    id: "assault",
+    name: "폭행",
+    cat: "폭력·협박",
+    law: "형법 제260조 제1항",
+    tags: "때림 구타 뺨 멱살 밀침 쌍방",
+    cases: [
+      {
+        label: "단순 폭행 (시비·구타)",
+        note: "유형력 행사 부위·횟수 명시",
+        text: "{S}은(는) {T} {P}에서 {VP}와 말다툼을 하던 중 화가 나 손바닥으로 피해자의 뺨을 1회 때리고, 양손으로 피해자의 멱살을 잡아 밀치는 등 피해자를 폭행하였다."
+      },
+      {
+        label: "상호 폭행 (쌍방)",
+        note: "피혐의자별 행위 구분 기재",
+        text: "{S}은(는) {T} {P}에서 {VP}와 시비가 붙어 서로 몸싸움을 하던 중, 손으로 피해자의 가슴 부위를 수회 밀치고 발로 피해자의 정강이를 1회 걷어차 피해자를 폭행하였다."
+      },
+      {
+        label: "특수폭행 (흉기·위험한 물건)",
+        note: "형법 제261조 · 물건의 길이·크기 병기",
+        text: "{S}은(는) {T} {P}에서 {VP}와 다투던 중 화가 나 그곳에 있던 위험한 물건인 빈 소주병(길이 약 20cm, 또는 ○○)을 손에 들고 피해자의 머리 부위를 향해 집어던져 위 소주병이 피해자의 머리에 맞게 하였다. 이로써 피혐의자는 위험한 물건을 휴대하여 피해자를 폭행하였다."
+      }
+    ]
+  },
+  {
+    id: "injury",
+    name: "상해",
+    cat: "폭력·협박",
+    law: "형법 제257조 제1항",
+    tags: "다침 진단서 전치 주먹 가격 골절",
+    cases: [
+      {
+        label: "단순 상해 (치료일수 포함)",
+        note: "진단서상 상해 부위·주수 기재",
+        text: "{S}은(는) {T} {P}에서 {VP}와 시비가 되어 주먹으로 피해자의 얼굴 부위를 2회 때리고 바닥에 넘어뜨려, 피해자에게 약 ○○일간의 치료가 필요한 ○○ 등의 상해를 가하였다."
+      },
+      {
+        label: "특수상해 (위험한 물건)",
+        note: "형법 제258조의2 · 반의사불벌 아님 · 물건 특정",
+        text: "{S}은(는) {T} {P}에서 위험한 물건인 ○○(길이 약 ○○cm)을 손에 쥔 채 {VP}의 ○○ 부위를 1회 내리쳐 피해자에게 약 ○○주간의 치료가 필요한 ○○의 상해를 가하였다. 이로써 피혐의자는 위험한 물건을 휴대하여 피해자에게 약 ○○주간의 치료가 필요한 ○○의 상해를 가하였다."
+      }
+    ]
+  },
+  {
+    id: "theft",
+    name: "절도",
+    cat: "절도·재산",
+    law: "형법 제329조",
+    tags: "훔침 마트 편의점 자전거 택배 지갑 휴대폰",
+    cases: [
+      {
+        label: "마트·편의점 진열 상품 절취",
+        note: "시가 / 품목 / 수량 순서 · 피해자 소유의",
+        text: "{S}은(는) {T} {P}에서 주변의 감시가 소홀한 틈을 이용하여 진열대에 놓여 있던 {V} 소유의 {A} 상당의 ○○(품목) ○○개(수량)를 미리 준비한 가방에 몰래 넣어 가지고 가 절취하였다. 이로써 피혐의자는 타인의 재물을 절취하였다."
+      },
+      {
+        label: "자전거·이륜차·노상 물품 절취",
+        note: "시정장치 여부·세워둔 상태 기재",
+        text: "{S}은(는) {T} {P}에 {V}가 시정장치를 하지 않고 세워 둔 {A} 상당의 ○○ 자전거 1대를 주위의 감시가 소홀한 틈을 이용하여 끌고 가 절취하였다. 이로써 피혐의자는 타인의 재물을 절취하였다."
+      },
+      {
+        label: "문 앞 택배·배달물품 절취",
+        note: "배송된(또는 반품 위해 놓아둔) 물품",
+        text: "{S}은(는) {T} {P} 현관문 앞에 배송된 {V} 소유의 {A} 상당의 ○○(품목) ○○개(수량)가 들어 있는 택배 상자 1개를 주위의 감시가 소홀한 틈을 이용하여 들고 가 절취하였다. 이로써 피혐의자는 타인의 재물을 절취하였다."
+      }
+    ]
+  },
+  {
+    id: "lost_embezzle",
+    name: "점유이탈물횡령",
+    cat: "절도·재산",
+    law: "형법 제360조 제1항",
+    tags: "분실물 습득 지갑 휴대폰 주움 먹튀",
+    cases: [
+      {
+        label: "길·대중교통 분실물 습득 후 영득",
+        note: "카드 사용 시 여전법 위반 별도",
+        text: "{S}은(는) {T} {P}에서 {V}가 분실한 {A} 상당의 ○○(또는 현금 ○○만 원이 들어 있는 지갑 1개)을 습득하고도 피해자에게 반환하는 등 필요한 절차를 밟지 아니하고 자신이 가질 생각으로 그대로 가지고 가 이를 횡령하였다."
+      },
+      {
+        label: "ATM기·매장 두고 간 물품(비교 참고)",
+        note: "관리자 점유 인정 시 절도죄 성립 주의",
+        text: "{S}은(는) {T} {P} 노상에 떨어져 있던 {V} 소유의 {A} 상당 휴대전화 1대를 습득하고도 피해자에게 반환하는 등 필요한 절차를 밟지 아니하고 자신이 가질 생각으로 가지고 가 횡령하였다."
+      }
+    ]
+  },
+  {
+    id: "property_damage",
+    name: "재물손괴",
+    cat: "절도·재산",
+    law: "형법 제366조",
+    tags: "파손 부숨 스크래치 유리창 차량 문짝 발로참",
+    cases: [
+      {
+        label: "주차 차량·기물 파손",
+        note: "수리비 또는 효용 해함 기재",
+        text: "{S}은(는) {T} {P}에서 술에 취해 아무런 이유 없이 그곳에 주차되어 있던 {V} 소유의 ○○ 승용차(차량번호 ○○) 운전석 문짝을 발로 수회 걷어차 찌그러뜨려 수리비 {A} 상당이 들도록 손괴하여 그 효용을 해하였다. 이로써 피혐의자는 피해자의 재물을 손괴하였다."
+      },
+      {
+        label: "상점 출입문·물품 파손",
+        note: "효용을 해한 구체적 상태 적시",
+        text: "{S}은(는) {T} {P}에서 업주와 시비가 되자 화가 나 손으로 출입문 강화유리를 내리치고 진열된 집기를 바닥에 집어던져, {V} 소유의 {A} 상당 물품을 깨뜨려 그 효용을 해하였다."
+      }
+    ]
+  },
+  {
+    id: "fraud",
+    name: "사기 (무전취식·무임승차)",
+    cat: "절도·재산",
+    law: "형법 제347조 제1항",
+    tags: "무전취식 먹튀 택시비 안냄 중고거래 이체",
+    cases: [
+      {
+        label: "식당·주점 무전취식",
+        note: "주문 당시 결제 의사·능력 없음 기망 → 제공받았다(교부받았다)",
+        text: "{S}은(는) {T} {P} 식당에서 사실은 소지한 현금이나 결제할 수 있는 카드가 없어 음식값을 지불할 의사나 능력이 없음에도, 마치 정상적으로 대금을 결제할 것처럼 행세하며 {V}에게 ○○ 등 {A} 상당의 주류와 음식을 주문하여 이에 속은 피해자로부터 위 음식과 주류를 제공받았다."
+      },
+      {
+        label: "택시 무임승차",
+        note: "승차 당시 대금 지급 능력 없음 · 기망 → 처분행위(운행) → 이익 취득",
+        text: "{S}은(는) {T} {P}에서 {V}가 운전하는 택시에 승차하면서 사실은 택시요금을 지불할 의사나 능력이 없음에도 피해자에게 목적지까지 가 달라고 말하여 피해자를 기망하고, 이에 속은 피해자로 하여금 위 택시를 운전하여 목적지까지 이동하게 한 다음 택시요금 {A}을 지급하지 아니하여 같은 액수 상당의 재산상 이익을 취득하였다."
+      },
+      {
+        label: "물품·금전 편취 (일반 사기)",
+        note: "기망 내용과 처분행위 연결",
+        text: "{S}은(는) {T} {P}에서 {V}에게 '○○를 보내주겠다(또는 빌려주면 곧 갚겠다)'라고 거짓말을 하여 이에 속은 피해자로부터 대금 명목으로 {A}을 교부(또는 계좌이체)받아 이를 편취하였다."
+      }
+    ]
+  },
+  {
+    id: "biz_obstruction",
+    name: "업무방해",
+    cat: "공무·질서",
+    law: "형법 제314조 제1항",
+    tags: "소란 난동 영업방해 행패 고성 식당 술집",
+    cases: [
+      {
+        label: "매장 내 주취 소란·영업 방해",
+        note: "위력 내용 + 영업이 방해된 결과",
+        text: "{S}은(는) {T} {P}에서 술에 취한 채 큰소리로 욕설을 하고 테이블을 내리치며 다른 손님들에게 시비를 거는 등 약 ○○분간 소란을 피워 위력으로써 {V}의 ○○ 영업 업무를 방해하였다."
+      },
+      {
+        label: "출입구 점거·업무 마비",
+        note: "출입 차단 등 위력 행사",
+        text: "{S}은(는) {T} {P} 출입문 앞에 드러눕고 소리를 지르며 손님들의 출입을 막아 약 ○○분간 위력으로써 {V}의 매장 관리 및 영업 업무를 방해하였다."
+      }
+    ]
+  },
+  {
+    id: "trespass",
+    name: "주거침입 · 건조물침입",
+    cat: "절도·재산",
+    law: "형법 제319조 제1·2항",
+    tags: "무단침입 남의집 복도 계단 화장실 퇴거불응",
+    cases: [
+      {
+        label: "타인의 주거 침입",
+        note: "출입 통제·관리 상태 필수(대법원 2020도12630 전합·2021도15507)",
+        text: "{S}은(는) {T} {P}에서 거주자인 {V}의 승낙 없이 미리 알아낸 공동현관문 비밀번호를 몰래 눌러 문을 열거나 앞선 입주민을 뒤따라 공동현관문을 통과하는 방법으로 들어가 피해자의 주거지 현관 앞까지 이르렀다. 이로써 피혐의자는 피해자의 주거에 침입하였다."
+      },
+      {
+        label: "건조물 침입 (영업 외 시간·관리 공간)",
+        note: "관리자의 의사에 반한 출입",
+        text: "{S}은(는) {T} {P}에서 관리자 {V}의 의사에 반하여 출입이 금지된 ○○ 공간(또는 영업 종료 후 시정되지 않은 뒷문) 안으로 들어가 건조물에 침입하였다."
+      },
+      {
+        label: "퇴거불응 (형법 제319조 제2항)",
+        note: "적법하게 들어갔으나 나가라는 요구 불응",
+        text: "{S}은(는) {T} {P}에 들어간 뒤 관리자 {V}로부터 수회 밖으로 나가 달라는 퇴거 요구를 받고도 정당한 이유 없이 약 ○○분간 버티며 이에 응하지 아니하였다."
+      }
+    ]
+  },
+  {
+    id: "obstruct_official",
+    name: "공무집행방해",
+    cat: "공무·질서",
+    law: "형법 제136조 제1항",
+    tags: "경찰 폭행 욕설 지구대 파출소 출동 체포",
+    cases: [
+      {
+        label: "112 현장 출동 경찰관 폭행·협박",
+        note: "직무 표현: 112신고 사건 처리 / 범죄 예방·진압·수사 / 현행범인 체포",
+        text: "{S}은(는) {T} {P}에서 '○○'이라는 112 신고를 받고 출동한 ○○경찰서 ○○지구대 소속 순경 {V}가 사건 경위를 확인하며 귀가를 권유하자, 이에 불만을 품고 욕설을 하며 손으로 위 경찰관의 가슴을 밀치고 주먹으로 어깨를 1회 때렸다. 이로써 피혐의자는 112신고 사건 처리에 관한 경찰공무원의 정당한 직무집행을 방해하였다."
+      },
+      {
+        label: "지구대·파출소 내 난동·폭행",
+        note: "보호조치·인적사항 확인 중 발생",
+        text: "{S}은(는) {T} {P} 사무실 내에서 보호조치 및 인적사항 확인 직무를 수행 중이던 ○○경찰서 소속 경장 {V}에게 '내가 누군지 아느냐'며 욕설을 하고 발로 경찰관의 정강이를 1회 걷어찼다. 이로써 피혐의자는 경찰공무원의 범죄의 예방·진압 및 수사 등에 관한 정당한 직무집행을 방해하였다."
+      }
+    ]
+  },
+  {
+    id: "dui",
+    name: "음주운전 · 측정거부",
+    cat: "교통",
+    law: "도로교통법 제148조의2",
+    tags: "술 운전 혈중알코올농도 호흡측정 거부",
+    cases: [
+      {
+        label: "음주운전 (혈중알코올농도 특정)",
+        note: "농도 수치·구간(약 몇 km)·차종 기재",
+        text: "{S}은(는) {T} 혈중알코올농도 0.○○○%의 술에 취한 상태로 {P} 앞 도로에서부터 ○○ 앞 도로까지 약 ○○km 구간에서 ○○ 승용차를 운전하였다."
+      },
+      {
+        label: "음주운전 재범 (10년 내 재범 가중)",
+        note: "도로교통법 제148조의2 제1항 · 종전 처벌 확정일 확인",
+        text: "{S}은(는) {T} 혈중알코올농도 0.○○○%의 술에 취한 상태로 {P} 앞 도로에서부터 ○○ 앞 도로까지 약 ○○km 구간에서 ○○ 승용차를 운전하였다. 이로써 피혐의자는 음주운전 금지규정을 위반하여 벌금 이상의 형을 선고받고 그 형이 확정된 날부터 10년 내에 다시 음주운전 금지규정을 위반하였다."
+      },
+      {
+        label: "음주측정거부",
+        note: "음주 의심 상당 이유 + 3회 이상 불응 경위",
+        text: "{S}은(는) {T} {P}에서 ○○ 차량을 운전한 뒤 술 냄새가 나고 혀가 꼬이며 언행이 어눌한 등 술에 취한 상태에서 운전하였다고 인정할 만한 상당한 이유가 있어, 출동한 경찰관으로부터 약 ○○분간 총 3회에 걸쳐 음주측정기에 입김을 불어넣는 방법으로 음주측정에 응할 것을 요구받고도 정당한 사유 없이 음주측정에 응하지 아니하였다."
+      }
+    ]
+  },
+  {
+    id: "hit_and_run",
+    name: "사고후미조치 · 도주치상",
+    cat: "교통",
+    law: "도로교통법 제156조 제10호 / 제148조 / 특가법 제5조의3",
+    tags: "뺑소니 물피도주 인피도주 교통사고 도망",
+    cases: [
+      {
+        label: "물피 도주 (주·정차 차량 손괴 후 인적사항 미제공)",
+        note: "제156조 제10호(20만 원 이하 벌금) · 달리는 차·시설물 손괴는 제148조(대법원 2019도1503)",
+        text: "{S}은(는) {T} ○○ 승용차를 운전하여 {P} 앞 도로를 진행하던 중 운전 부주의로 주차되어 있던 {V} 소유의 ○○ 차량 오른쪽 뒤 범퍼 부분을 위 승용차 왼쪽 앞 범퍼 부분으로 들이받아 수리비 {A} 상당이 들도록 손괴하고도 피해자에게 인적사항을 제공하지 아니하였다."
+      },
+      {
+        label: "인피 도주 (특가법 도주치상)",
+        note: "특가법 제5조의3 제1항 제2호 · 구호조치 없이 도주",
+        text: "{S}은(는) {T} ○○ 차량을 운전하여 {P} 앞 도로를 진행하던 중 전방주시의무를 게을리한 과실로 보행자(또는 상대 차량 운전자) {VP}를 들이받아 약 ○○주간의 치료가 필요한 상해를 입게 하고도, 즉시 정차하여 피해자를 구호하는 등의 필요한 조치를 하지 아니한 채 그대로 도주하였다."
+      }
+    ]
+  },
+  {
+    id: "unlicensed",
+    name: "무면허운전",
+    cat: "교통",
+    law: "도로교통법 제152조 제1호",
+    tags: "면허없음 정지 취소 무면허 원동기 킥보드",
+    cases: [
+      {
+        label: "자동차 무면허 운전",
+        note: "구간 및 차량 번호/종류 명시",
+        text: "{S}은(는) {T} 자동차운전면허를 받지 아니하고(또는 자동차운전면허가 취소된 상태에서) {P} 앞 도로에서부터 ○○ 앞 도로까지 약 ○○km 구간에서 ○○ 승용차를 운전하였다."
+      }
+    ]
+  },
+  {
+    id: "intimidation",
+    name: "협박 · 특수협박",
+    cat: "폭력·협박",
+    law: "형법 제283조 / 제284조",
+    tags: "죽인다 칼 흉기 문자 전화 겁줌 공포심",
+    cases: [
+      {
+        label: "언어·문자 협박",
+        note: "해악의 고지 내용 그대로 따옴표 기재",
+        text: "{S}은(는) {T} {P}에서 {VP}에게 '○○하면 죽여버리겠다, 가만두지 않겠다'라고 말하여(또는 휴대전화 문자메시지를 전송하여) 피해자의 생명, 신체 등에 어떠한 위해를 가할 듯한 태도를 보였다. 이로써 피혐의자는 피해자를 협박하였다."
+      },
+      {
+        label: "특수협박 (위험한 물건 휴대)",
+        note: "형법 제284조 · 반의사불벌 아님",
+        text: "{S}은(는) {T} {P}에서 {VP}와 다투던 중 위험한 물건인 과도(칼날 길이 약 ○○cm, 또는 ○○)를 손에 들고 45도 각도로 피해자를 향해 찌를 듯이 들이대며 '죽여버린다'라고 말하여 피해자를 협박하였다. 이로써 피혐의자는 위험한 물건을 휴대하여 피해자를 협박하였다."
+      }
+    ]
+  },
+  {
+    id: "stalking",
+    name: "스토킹처벌법위반",
+    cat: "성·스토킹·가정",
+    law: "스토킹처벌법 제18조 제1항",
+    tags: "따라다님 연락 집앞 찾아옴 잠정조치 접근금지",
+    cases: [
+      {
+        label: "반복적 접근·연락 스토킹행위",
+        note: "지속적 또는 반복적 + 피해자 의사 반함",
+        text: "{S}은(는) {T}부터 {P} 일대 및 휴대전화를 이용하여, 명시적으로 거절 의사를 밝힌 {VP}의 주거지 앞을 찾아가 기다리고 전화를 발신하고 문자메시지를 전송하는 등 스토킹행위를 하였다. 이로써 피혐의자는 피해자의 의사에 반하여 정당한 이유 없이 위 스토킹행위를 지속적 또는 반복적으로 하여 피해자에게 불안감 또는 공포심을 일으키는 스토킹범죄를 저질렀다."
+      },
+      {
+        label: "잠정조치 불이행 (제20조)",
+        note: "법원 결정 주문·기간(○○. ○○. ○○.까지)·통보일 확인",
+        text: "{S}은(는) 법원으로부터 {VP}의 주거지 100m 이내 접근 금지 및 전기통신을 이용한 접근 금지 잠정조치 결정을 받아 이를 통보받았음에도, {T} {P} 피해자의 주거지 앞으로 찾아가 스토킹행위를 하였다. 이로써 피혐의자는 정당한 사유 없이 잠정조치 결정을 이행하지 아니하였다."
+      }
+    ]
+  },
+  {
+    id: "minor_offense",
+    name: "경범죄처벌법위반",
+    cat: "공무·질서",
+    law: "경범죄 처벌법 제3조",
+    tags: "관공서 주취소란 노상방뇨 인근소란 거짓신고",
+    cases: [
+      {
+        label: "관공서 주취소란 (제3조 제3항 제1호)",
+        note: "현행범 체포 가능 조항 · 60만 원 이하 벌금",
+        text: "{S}은(는) {T} 술에 취한 채 {P}(지구대·파출소 등 관공서)에 들어와 아무런 이유 없이 '○○'라며 큰소리로 욕설을 하고 집기를 치는 등 약 ○○분간 몹시 거친 말과 행동으로 주정하거나 시끄럽게 하였다."
+      },
+      {
+        label: "거짓신고 (제3조 제3항 제2호)",
+        note: "있지 아니한 범죄·재해 신고",
+        text: "{S}은(는) {T} {P}에서 실제로는 ○○한 사실이 없음에도 112에 전화를 걸어 '○○에서 사람이 칼에 찔렸다'라는 취지로 있지 아니한 범죄·재해 사실을 공무원에게 거짓으로 신고하였다."
+      }
+    ]
+  },
+  {
+    id: "sex_camera",
+    name: "성폭력 (카메라등이용촬영)",
+    cat: "성·스토킹·가정",
+    law: "성폭력처벌법 제14조 제1항",
+    tags: "몰카 불법촬영 도촬 치마 화장실 지하철",
+    cases: [
+      {
+        label: "카메라 등 이용 촬영",
+        note: "행위부는 '몰래', 결론부에 '의사에 반하여'",
+        text: "{S}은(는) {T} {P}에서 자신의 휴대전화 카메라 기능을 실행한 뒤 짧은 치마를 입고 서 있던 {VP}의 뒤로 다가가 휴대전화 카메라를 피해자의 치마 안으로 밀어 넣어 피해자의 다리·하체 부위가 보이도록 몰래 동영상으로 촬영하였다. 이로써 피혐의자는 카메라를 이용하여 성적 욕망 또는 수치심을 유발할 수 있는 피해자의 신체를 피해자의 의사에 반하여 촬영하였다."
+      }
+    ]
+  },
+  {
+    id: "indecent_act",
+    name: "강제추행 · 공중밀집추행",
+    cat: "성·스토킹·가정",
+    law: "형법 제298조 / 성폭력처벌법 제11조",
+    tags: "성추행 신체접촉 엉덩이 가슴 지하철 버스",
+    cases: [
+      {
+        label: "강제추행 (기습추행 포함)",
+        note: "폭행·협박 또는 기습적 유형력 행사",
+        text: "{S}은(는) {T} {P}에서 {VP}의 뒤로 다가가 피해자의 의사에 반하여 양손으로 피해자의 어깨(또는 엉덩이·가슴) 부위를 기습적으로 만지고 움켜잡아 피해자를 강제로 추행하였다."
+      },
+      {
+        label: "공중밀집장소 추행 (지하철·버스 등)",
+        note: "성폭력처벌법 제11조",
+        text: "{S}은(는) {T} 승객들로 붐비는 {P}(지하철 ○호선 객실 내 등)에서 {VP}의 뒤에 밀착하여 손등으로 피해자의 엉덩이 부위를 수회 문질러 공중이 밀집하는 장소에서 피해자를 추행하였다."
+      }
+    ]
+  },
+  {
+    id: "public_lewdness",
+    name: "공연음란",
+    cat: "성·스토킹·가정",
+    law: "형법 제245조",
+    tags: "바바리맨 노출 자위 음란행위",
+    cases: [
+      {
+        label: "공공장소 음란행위",
+        note: "불특정 다수가 볼 수 있는 상태(공연성)",
+        text: "{S}은(는) {T} 불특정 다수의 사람들이 지나다니는 {P}에서 바지와 속옷을 내리고 자신의 성기를 꺼내어 손으로 만지는 등 공연히 음란한 행위를 하였다."
+      }
+    ]
+  },
+  {
+    id: "child_abuse",
+    name: "아동복지법위반 (아동학대)",
+    cat: "성·스토킹·가정",
+    law: "아동복지법 제17조",
+    tags: "아이 폭행 체벌 방임 정서학대 부모",
+    cases: [
+      {
+        label: "신체적 학대행위",
+        note: "아동의 신체에 손상을 주거나 건강·발달을 해침",
+        text: "{S}은(는) {T} {P}에서 아동인 {V}(남/여, 만나이)가 말을 듣지 않는다는 이유로 손바닥과 ○○으로 아동의 뺨과 팔 부위를 수회 때렸다. 이로써 피혐의자는 아동인 피해자의 신체에 손상을 주거나 신체의 건강 및 발달을 해치는 신체적 학대행위를 하였다."
+      },
+      {
+        label: "정서적 학대행위",
+        note: "폭언·위협·아동 앞 배우자 폭력 등",
+        text: "{S}은(는) {T} {P}에서 아동인 {V}(남/여, 만나이)가 보고 있는 자리에서 큰소리로 욕설을 하고 집기를 집어던지며 위협하였다. 이로써 피혐의자는 아동인 피해자의 정신건강 및 발달에 해를 끼치는 정서적 학대행위를 하였다."
+      }
+    ]
+  },
+  {
+    id: "domestic_violence",
+    name: "가정폭력 · 임시조치 위반",
+    cat: "성·스토킹·가정",
+    law: "가정폭력처벌법 / 형법",
+    tags: "배우자 부부싸움 남편 아내 가족 임시조치",
+    cases: [
+      {
+        label: "배우자·가족 간 폭행·재물손괴",
+        note: "가정구성원 관계 명시",
+        text: "{S}은(는) {T} {P}에서 배우자(또는 가족)인 {VP}와 가정 문제로 다투던 중 화가 나 손으로 피해자의 팔을 잡아당겨 밀치고 거실에 있던 {A} 상당의 가전제품을 바닥에 던져 손괴하였다."
+      },
+      {
+        label: "임시조치 불이행",
+        note: "가정폭력처벌법 제63조 · 결정 주문·통보일 확인",
+        text: "{S}은(는) 법원으로부터 {VP}의 주거지에서 퇴거하고 주거지 100m 이내에 접근하지 말 것을 명하는 임시조치 결정을 받아 이를 통보받았음에도, {T} {P} 피해자의 주거지에 다시 들어갔다. 이로써 피혐의자는 정당한 사유 없이 임시조치 결정을 이행하지 아니하였다."
+      }
+    ]
+  },
+  {
+    id: "public_weapon",
+    name: "공공장소 흉기소지 · 폭처법",
+    cat: "폭력·협박",
+    law: "형법 제116조의3 / 폭처법 제7조",
+    tags: "칼 흉기 정당한 이유없이 휴대 불안감 공포",
+    cases: [
+      {
+        label: "정당한 이유 없는 흉기 휴대·공포감 조성",
+        note: "공중이 실제 있고 고의 필요(새벽 인적 없는 경우 등 무죄) · 폭처법 제7조는 별개 요건",
+        text: "{S}은(는) {T} 정당한 이유 없이 사람의 생명, 신체에 위해를 가할 수 있는 흉기인 과도(총 길이 약 ○○cm, 칼날 길이 약 ○○cm)를 가지고 나와 위 과도를 손에 들고 다른 사람이 볼 수 있도록 이를 드러낸 채 불특정 또는 다수의 사람이 통행하는 {P} 일대를 배회하여, 흉기를 소지하고 이를 드러내어 공중에게 불안감 또는 공포심을 일으켰다."
+      }
+    ]
+  },
+  {
+    id: "insult_defame",
+    name: "모욕 · 명예훼손",
+    cat: "기타",
+    law: "형법 제311조 / 제307조 제1·2항",
+    tags: "욕설 패드립 공연성 단톡방 온라인 비방",
+    cases: [
+      {
+        label: "노상 등 공연히 모욕",
+        note: "주변 목격자 존재(공연성) + 발언 그대로",
+        text: "{S}은(는) {T} {P}에서 불특정 다수의 사람들이 듣고 있는 가운데 {V}을 향해 큰소리로 '○○○ 같은 놈'이라고 욕설하여 공연히 피해자를 모욕하였다."
+      },
+      {
+        label: "사실 적시 명예훼손 (제307조 제1항)",
+        note: "구체적 사실 적시 + 전파가능성",
+        text: "{S}은(는) {T} {P}에서 불특정 다수의 사람들이 듣고 있는 가운데 {V}에 관하여 '○○○가 전과자다'라고 말하여 공연히 사실을 적시하여 피해자의 명예를 훼손하였다."
+      },
+      {
+        label: "허위 사실 적시 명예훼손 (제307조 제2항)",
+        note: "허위 사실 + 적시 + 전파가능성",
+        text: "{S}은(는) {T} {P}에서 불특정 다수의 사람들이 듣고 있는 가운데 {V}에 관하여 '○○○가 ○○한 짓을 했다'라고 허위의 사실을 말하였다. 그러나 사실은 ○○한 사실이 없었다. 이로써 피혐의자는 공연히 허위사실을 적시하여 피해자의 명예를 훼손하였다."
+      }
+    ]
+  },
+  {
+    id: "card_fraud",
+    name: "여전법위반 (분실·절취 카드사용)",
+    cat: "절도·재산",
+    law: "여신전문금융업법 제70조 제1항",
+    tags: "신용카드 체크카드 분실 습득 결제 부정사용",
+    cases: [
+      {
+        label: "습득·절취 카드 부정사용 (+ 사기 경합)",
+        note: "가맹점 결제 시 사기죄와 함께 성립",
+        text: "{S}은(는) {T} {P}에서 앞서 습득(또는 절취)한 {V} 명의의 ○○ 신용카드 1매를 마치 정당한 사용권한이 있는 것처럼 제시하여 이에 속은 피해자로부터 {A} 상당의 물품을 교부받았다. 이로써 피혐의자는 분실(또는 도난)된 신용카드를 부정사용하고, 이에 속은 피해자로부터 재물을 교부받았다."
+      }
+    ]
+  },
+  {
+    id: "embezzle",
+    name: "횡령 · 배임",
+    cat: "절도·재산",
+    law: "형법 제355조 제1항",
+    tags: "보관금 먹튀 배달대금 회삿돈 대여 차량",
+    cases: [
+      {
+        label: "타인 재물 보관 중 임의 소비·반환 거부",
+        note: "위탁관계(보관 경위) 명확히 기재",
+        text: "{S}은(는) {T} {P}에서 {V}로부터 ○○ 용도로 보관·관리해 달라며 위탁받아 보관 중이던 피해자 소유의 현금 {A}(또는 ○○)을 임의로 생활비 등에 소비(또는 피해자에게 반환을 거부)하였다. 이로써 피혐의자는 피해자를 위해 보관 중이던 위 금원을 임의로 소비하여 횡령하였다."
+      }
+    ]
+  },
+  {
+    id: "drugs",
+    name: "마약류관리법위반",
+    cat: "기타",
+    law: "마약류 관리에 관한 법률 제60조",
+    tags: "필로폰 대마 투약 소지 주사기 간이시약",
+    cases: [
+      {
+        label: "향정신성의약품 소지·투약",
+        note: "취급자 아님 + 투약 방법 기재",
+        text: "{S}은(는) 마약류 취급자가 아님에도 {T} {P}에서 향정신성의약품인 메트암페타민(일명 필로폰) 약 ○○g을 소지하고, 이를 1회용 주사기(또는 물·음료)에 희석하여 자신의 팔 혈관에 주사(또는 음용)하는 방법으로 투약하였다."
+      }
+    ]
+  },
+  {
+    id: "efin",
+    name: "전자금융거래법위반",
+    cat: "기타",
+    law: "전자금융거래법 제49조 제4항",
+    tags: "대포통장 체크카드 양도 대여 보이스피싱",
+    cases: [
+      {
+        label: "접근매체(통장·체크카드) 대가 받고 양도·대여",
+        note: "대가 약속 필수 · 대출 명목은 대가 인식 부정될 수 있음(대법원 2020도16468)",
+        text: "{S}은(는) {T} {P}에서 성명불상자로부터 '통장을 빌려주면 1일당 ○○만 원을 주겠다'는 제안을 받고 이에 응하여, 자신의 ○○은행 계좌와 연결된 체크카드 1매 및 비밀번호를 퀵서비스 등을 통해 건네주었다. 이로써 피혐의자는 대가를 받을 것을 약속하고 전자금융거래의 접근매체를 대여하였다."
+      }
+    ]
+  },
+  {
+    id: "vehicle_use",
+    name: "자동차등불법사용",
+    cat: "절도·재산",
+    law: "형법 제331조의2",
+    tags: "자동차 자동차불법사용 오토바이 원동기 원동기장치자전거 전동킥보드 킥보드 무면허 일시사용 사용절도 차량 무단운전",
+    cases: [
+      {
+        label: "자동차·오토바이 일시 무단 사용 (열쇠 둔 채 주차)",
+        note: "권리자 동의 없이 일시 사용 · 제자리 반환해도 성립 · 반환 의사 없이 유기·장시간 점유 시 절도죄(대법원 2002도3465)",
+        text: "{S}은(는) {T} {P} 지하주차장에서, {VP}가 차량 안에 열쇠를 두고 잠그지 않은 채 주차해 둔 ○○ 승용차(차량번호 ○○)를 발견하고, 권리자인 피해자의 동의 없이 위 승용차의 시동을 걸어 위 주차장에서부터 ○○ 일대를 경유하여 다시 위 주차장에 이르기까지 약 ○○km 구간에서 위 승용차를 운전하였다. 이로써 피혐의자는 권리자의 동의 없이 타인의 자동차를 일시 사용하였다."
+      },
+      {
+        label: "공유 전동킥보드·이륜차 무단 사용",
+        note: "전동킥보드는 도로교통법상 원동기장치자전거에 포함(대법원 2022도13430) · 잠금 해제로 점유를 침탈하면 절도죄 병과 검토 · 무동력 자전거는 이 죄 객체 아님",
+        text: "{S}은(는) {T} {P} 앞 노상에서 대여 절차를 거치지 아니한 채, {V} 소유의 공유 전동킥보드 1대의 잠금장치를 손으로 흔들어 해제한 뒤 시동을 걸고 그곳에서부터 ○○ 앞 도로에 이르기까지 약 ○○m 구간에서 위 전동킥보드를 운전하여 위 노상에 다시 세워 두었다. 이로써 피혐의자는 권리자의 동의 없이 타인의 원동기장치자전거를 일시 사용하였다."
+      }
+    ]
+  },
+  {
+    id: "vehicle_law",
+    name: "자동차관리법위반",
+    cat: "교통",
+    law: "자동차관리법 제79조 / 제78조 / 제81조",
+    tags: "무등록 미등록 번호판 가림 위조 변조 부정사용 이륜차 오토바이 사용신고 직권말소 등록",
+    cases: [
+      {
+        label: "무등록 자동차 운행 (미등록·직권말소)",
+        note: "제5조·제79조 제1호(3년 이하 징역 또는 3천만원 이하 벌금) · 이륜자동차는 등록대상 아님 → 사용신고 미필은 과태료(제84조③9, 1차 50만)",
+        text: "{S}은(는) {T} 자동차등록원부에 등록되지 아니한 ○○ 승용차(차대번호 ○○)를 {P} 앞 도로에서부터 ○○ 앞 도로에 이르기까지 약 ○○km 구간에서 운행하였다. 이로써 피혐의자는 자동차등록원부에 등록하지 아니하고 자동차를 운행하였다."
+      },
+      {
+        label: "등록번호판 부정사용 (타인·말소 번호판 부착)",
+        note: "제71조 제1항·제78조 제2호(10년 이하 징역 또는 1억원 이하 벌금) · 부착은 공기호부정사용(§238①)과 상상적 경합(대법원 97도1085) · 부착 후 운행은 부정사용공기호행사(§238②) · 번호판 제거는 제81조 제1호",
+        text: "{S}은(는) {T} {P} 지하주차장에서, 운행하던 ○○ 승용차(차량번호 ○○)에 부착되어 있던 등록번호판을 떼어내어 등록이 말소된 ○○ 승용차(차대번호 ○○)에 임의로 부착하고, 같은 날 위 ○○ 승용차를 ○○ 앞 도로까지 운행하였다. 이로써 피혐의자는 자동차의 등록번호판을 부정사용함과 동시에 공무소의 기호를 부정사용하고, 부정사용한 공기호를 행사하였다."
+      },
+      {
+        label: "등록번호판 가림 (고의 가림·단속 회피)",
+        note: "제10조 제5항·제81조 제1호의2(1년 이하 징역 또는 1천만원 이하 벌금) · 고의 필수, 부주의·오염은 과태료(제84조③2, 300만원 이하)",
+        text: "{S}은(는) {T} {P} 앞 보도에 ○○ 승용차(차량번호 ○○)를 주차하면서 주정차 위반 단속을 면할 목적으로 '○○ 안전 점검중'이라고 적힌 입간판을 위 승용차의 앞 등록번호판 앞에 기대 세워 놓는 방법으로 자동차의 등록번호판을 가리고, 위와 같은 상태로 위 승용차를 ○○ 앞 도로까지 운행하였다. 이로써 피혐의자는 고의로 자동차의 등록번호판을 가리거나 알아보기 곤란하게 하였다."
+      }
+    ]
+  },
+  {
+    id: "aviation_law",
+    name: "항공안전법위반 (드론)",
+    cat: "공무·질서",
+    law: "항공안전법 제127조·제129조·제161조·제166조",
+    tags: "드론 무인비행장치 초경량비행장치 무인멀티콥터 비행승인 고도 관제권 비행금지구역 야간비행 항공촬영",
+    cases: [
+      {
+        label: "비행제한공역·관제권 미승인 비행",
+        note: "제127조②·제161조④1(500만원 이하 벌금) · 관제권·150m 고도만 위반 시 과태료(제166조③5, 1차 150만) · 비행금지구역은 1년 이하 징역 또는 1천만원 벌금(제161조②1의2)",
+        text: "{S}은(는) {T} 인천국제공항 관제권(반경 9.3km 이내)이자 국토교통부장관이 고시한 초경량비행장치 비행제한공역에 해당하는 {P} 상공에서, 국토교통부장관의 비행승인을 받지 아니한 채 최대이륙중량 ○○kg의 무인멀티콥터(드론) 1대를 약 ○○분간 비행시켰다. 이로써 피혐의자는 국토교통부장관의 비행승인을 받지 아니하고 초경량비행장치 비행제한공역 및 관제권에서 초경량비행장치를 비행하였다."
+      },
+      {
+        label: "고도 150m 초과 비행 (비행승인 미필)",
+        note: "제127조③1·제166조③5 과태료(300만원 이하, 1차 150만) · 비행금지구역·비행장 운영 지장이면 형사(제161조②1의2·④2) · 고도는 지표면·수면 기준",
+        text: "{S}은(는) {T} {P} 인근 상공에서 최대이륙중량 ○○kg의 무인멀티콥터(드론) 1대를 지표면(또는 건축물 상단)에서 약 ○○m 높이까지 상승시켜 약 ○○분간 비행시켰다. 이로써 피혐의자는 국토교통부장관의 비행승인을 받지 아니하고 국토교통부령으로 정하는 고도(150m) 이상에서 초경량비행장치를 비행하였다."
+      },
+      {
+        label: "야간·가시권 밖·인구밀집 상공 비행 (조종자 준수사항)",
+        note: "제129조①·시행규칙 제310조① → 과태료 300만원 이하(제166조③6, 1차 150만) · 야간은 특별비행승인(제129조⑤) 필요 · 음주 비행만 형사(제161조①1)",
+        text: "{S}은(는) {T}부터 약 ○○분간, 일몰 후 야간에 인구가 밀집된 {P} 주거지역 상공에서 {V} 소유의 무인멀티콥터(드론) 1대를 조종자의 육안으로 확인할 수 없는 약 ○○m 거리까지 비행시키고, 사람이 많이 모인 장소의 상공에서 인명 또는 재산에 위험을 초래할 우려가 있는 방법으로 비행하는 등 초경량비행장치 조종자의 준수사항을 지키지 아니하고 초경량비행장치를 사용하여 비행하였다."
+      }
+    ]
+  },
+  {
+    id: "telecom_obscene",
+    name: "통신매체이용음란 (통매음)",
+    cat: "성·스토킹·가정",
+    law: "성폭력처벌법 제13조",
+    tags: "통매음 카톡 DM 문자 성적수치심 음란물 사진 영상",
+    cases: [
+      {
+        label: "SNS·메신저 성적 수치심 유발 글·음성 전송",
+        note: "2년 이하 징역 또는 2천만원 이하 벌금 · 반의사불벌죄 아님 · 상대방이 인식할 수 있는 상태면 '도달'(열람 불필요) · 상대방은 특정인(불특정 다수면 공연음란 검토)",
+        text: "{S}은(는) {T} {P}에서 휴대전화 카카오톡 메신저를 이용하여 {VP}에게 '○○(성적 수치심을 일으키는 표현 그대로)'이라는 글과 음성메시지를 전송하여 도달하게 하였다. 이로써 피혐의자는 자기 또는 다른 사람의 성적 욕망을 유발하거나 만족시킬 목적으로 통신매체를 통하여 성적 수치심이나 혐오감을 일으키는 말·글·음향을 상대방에게 도달하게 하였다."
+      },
+      {
+        label: "성적 사진·영상 일방 전송",
+        note: "핵심 요건은 '성적 욕망 유발·만족 목적'과 '도달' · 촬영 동의·유포 목적 없어도 성립 · 목적은 관계·동기·경위·수단·내용 종합 판단(대법원 2016도21389)",
+        text: "{S}은(는) {T} {P}에서 휴대전화 카카오톡 메신저를 이용하여 성관계 장면을 촬영한 {VP}의 나체 사진 ○장(또는 성행위 장면이 촬영된 동영상 ○개)을 전송하여 도달하게 하였다. 이로써 피혐의자는 자기 또는 다른 사람의 성적 욕망을 유발하거나 만족시킬 목적으로 통신매체를 통하여 성적 수치심이나 혐오감을 일으키는 그림·영상을 상대방에게 도달하게 하였다."
+      }
+    ]
+  },
+  {
+    id: "pm_drunk_unlicensed",
+    name: "전동킥보드(PM) 음주·무면허",
+    cat: "교통",
+    law: "도로교통법 제44조①·제156조 제11호(PM) / 제148조의2(원동기)",
+    tags: "전동킥보드 PM 개인형이동장치 공유킥보드 음주 무면허 범칙금",
+    cases: [
+      {
+        label: "PM 음주운전 (혈중알코올농도 특정)",
+        note: "PM은 '자전거등' → 제156조 제11호(20만원 이하 벌금·구류·과료), 범칙금 10만원 · 제148조의2 적용 제외(PM) · 0.03% 이상 · 사고 시 교특법 제3조①(5년 이하 금고/2천만원 이하 벌금)+제3조②단서8호로 특례 배제, 도주 시 특가법 제5조의3",
+        text: "{S}은(는) {T} 혈중알코올농도 0.○○○%의 술에 취한 상태로 {P} 앞 도로에서부터 ○○ 앞 도로에 이르기까지 약 ○○m 구간에서 개인형 이동장치인 전동킥보드 1대(공유 전동킥보드 포함)를 운전하였다. 이로써 피혐의자는 술에 취한 상태에서 자전거등(개인형 이동장치)을 운전하였다."
+      },
+      {
+        label: "PM 무면허·동승자 태우고 운전 (공유킥보드)",
+        note: "무면허 10만원(제43조·제156조 제13호) · 승차정원 초과 동승자 4만원(제50조⑩) · 면허는 실제 운전자 기준(대여계정 명의 무관) · 원동기면허 만16세 이상 · PM 아닌 원동기 무면허는 제154조 제2호(30만원 이하 벌금·구류) · PM 아닌 원동기 음주는 제148조의2③ 형사처벌",
+        text: "{S}은(는) {T} 원동기장치자전거 운전면허를 받지 아니하고(또는 운전면허의 효력이 정지된 상태에서) {P} 앞 도로에서부터 ○○ 앞 도로에 이르기까지 약 ○○m 구간에서 개인형 이동장치인 전동킥보드 1대를 운전하면서, 승차정원(1명)을 초과하여 동승자 1명을 뒤에 태우고 운전하였다. 이로써 피혐의자는 원동기장치자전거 운전면허를 받지 아니하고 개인형 이동장치를 운전하고, 개인형 이동장치의 승차정원을 초과하여 동승자를 태우고 운전하였다."
+      }
+    ]
+  },
+  {
+    id: "juvenile_protection",
+    name: "청소년보호법위반 (주류·담배)",
+    cat: "공무·질서",
+    law: "청소년보호법 제28조①·제59조 제6호 / 제58조",
+    tags: "청소년 미성년자 술 담배 주류 판매 신분증 편의점 술집 호프",
+    cases: [
+      {
+        label: "청소년 주류·담배 판매 (신분증 미확인)",
+        note: "청소년은 '연 나이 19세 미만'(19세 되는 해 1.1.을 맞이한 사람 제외) → 만 나이 아님 · 제59조 제6호 2년 이하 징역/2천만원 이하 벌금(양벌규정 제62조) · 나이·본인 확인 의무 제28조④ · 피해 청소년은 (남/여, 만나이) 자리에 생년월일 기재 · 영업정지 등 행정처분은 별도",
+        text: "{S}은(는) {T} {P}에서 청소년인 {VP}으로부터 술과 담배를 사겠다는 요구를 받고, 위 청소년이 청소년임을 알면서(또는 성인인 것처럼 행세하는 등 그 나이와 본인 여부를 제대로 확인하지 아니한 채) 청소년 유해약물인 소주 2병 등 {A} 상당의 주류와 담배 1갑을 판매하였다. 이로써 피혐의자는 청소년에게 청소년 유해약물을 판매하였다."
+      },
+      {
+        label: "청소년 주류 제공 (식당·주점)",
+        note: "판매·대여·배포뿐 아니라 무상 제공도 금지(제28조①) · 청소년 출입금지업소(단란·유흥주점 등)는 출입 자체가 제29조②·제59조 제8호(2년/2천만) · 마약류·대마는 제58조 제3호(3년/3천만) · 피해 청소년은 생년월일 병기",
+        text: "{S}은(는) {T} {P}에서 청소년인 {VP} 등 일행 3명이 신분증 없이 술을 주문하자 그 나이와 본인 여부를 확인하지 아니한 채 소주 3병 등 {A} 상당의 주류를 안주와 함께 제공하였다. 이로써 피혐의자는 청소년에게 청소년 유해약물인 주류를 판매하였다."
+      }
+    ]
+  }
+];
+
+// State
+let activeCat = "전체";
+let query = "";
+let currentCrime = null;
+
+const searchInput = document.getElementById("searchInput");
+const clearBtn = document.getElementById("clearBtn");
+const catsEl = document.getElementById("cats");
+const gridEl = document.getElementById("grid");
+const countText = document.getElementById("countText");
+
+const modalBackdrop = document.getElementById("modalBackdrop");
+const mTitle = document.getElementById("mTitle");
+const mLaw = document.getElementById("mLaw");
+const mClose = document.getElementById("mClose");
+const exList = document.getElementById("exList");
+const fillToggle = document.getElementById("fillToggle");
+const fillFields = document.getElementById("fillFields");
+const fillArrow = document.getElementById("fillArrow");
+const fillReset = document.getElementById("fillReset");
+const fTime = document.getElementById("fTime");
+const fSuspect = document.getElementById("fSuspect");
+const fPlace = document.getElementById("fPlace");
+const fVictim = document.getElementById("fVictim");
+const fAmount = document.getElementById("fAmount");
+const toastEl = document.getElementById("toast");
+
+function isFav(id) {
+  return localStorage.getItem("fav_" + id) === "1";
+}
+function toggleFav(id, e) {
+  e.stopPropagation();
+  const next = !isFav(id);
+  if (next) localStorage.setItem("fav_" + id, "1");
+  else localStorage.removeItem("fav_" + id);
+  renderGrid();
+}
+
+function renderCats() {
+  catsEl.innerHTML = "";
+  for (const c of CATEGORIES) {
+    const btn = document.createElement("button");
+    btn.className = "cat-chip" + (c === activeCat ? " active" : "");
+    btn.textContent = c;
+    btn.onclick = () => {
+      activeCat = c;
+      renderCats();
+      renderGrid();
+    };
+    catsEl.appendChild(btn);
+  }
+}
+
+function matchCrime(crime, q) {
+  if (activeCat !== "전체" && crime.cat !== activeCat) return false;
+  if (!q) return true;
+  const normQ = q.replace(/\s+/g, "").toLowerCase();
+  const target = (crime.name + " " + crime.law + " " + crime.tags).toLowerCase();
+  if (target.replace(/\s+/g, "").includes(normQ)) return true;
+  if (isOnlyChoseong(normQ)) {
+    const nameCho = toChoseong(crime.name.replace(/\s+/g, ""));
+    const tagsCho = toChoseong(crime.tags.replace(/\s+/g, ""));
+    if (nameCho.includes(normQ) || tagsCho.includes(normQ)) return true;
+  }
+  return false;
+}
+
+function renderGrid() {
+  const filtered = CRIMES.filter(c => matchCrime(c, query));
+  filtered.sort((a, b) => {
+    const favDiff = (isFav(b.id) ? 1 : 0) - (isFav(a.id) ? 1 : 0);
+    if (favDiff !== 0) return favDiff;
+    return a.name.localeCompare(b.name, "ko");
+  });
+
+  countText.textContent = filtered.length === CRIMES.length
+    ? `전체 ${filtered.length}개 죄명`
+    : `검색 결과 ${filtered.length}개`;
+
+  gridEl.innerHTML = "";
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "일치하는 죄명이 없습니다. 다른 키워드나 초성을 입력해 보세요.";
+    gridEl.appendChild(empty);
+    return;
+  }
+
+  for (const crime of filtered) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.onclick = () => openCrime(crime);
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+    const title = document.createElement("div");
+    title.className = "card-title";
+    title.textContent = crime.name;
+
+    const star = document.createElement("button");
+    star.className = "star-btn" + (isFav(crime.id) ? " fav" : "");
+    star.textContent = isFav(crime.id) ? "★" : "☆";
+    star.title = "상단 고정";
+    star.onclick = (e) => toggleFav(crime.id, e);
+
+    top.appendChild(title);
+    top.appendChild(star);
+
+    const meta = document.createElement("div");
+    meta.className = "card-meta";
+    const law = document.createElement("span");
+    law.className = "card-law";
+    law.textContent = crime.law;
+    const cnt = document.createElement("span");
+    cnt.className = "card-cnt";
+    cnt.textContent = crime.cases.length + "건";
+    meta.appendChild(law);
+    meta.appendChild(cnt);
+
+    card.appendChild(top);
+    card.appendChild(meta);
+    gridEl.appendChild(card);
+  }
+}
+
+function hasBatchim(str) {
+  if (!str) return false;
+  const last = str.charCodeAt(str.length - 1);
+  if (last >= 0xAC00 && last <= 0xD7A3) return (last - 0xAC00) % 28 !== 0;
+  return false;
+}
+
+function applyPlaceholders(tpl) {
+  const t = fTime.value.trim() || "2026.  .  .   :  경";
+  const rawS = fSuspect.value.trim();
+  const sWithTopic = rawS ? rawS + (hasBatchim(rawS) ? "은" : "는") : "피혐의자는";
+  const sPlain = rawS || "피혐의자";
+  const p = fPlace.value.trim() || "○○시 ○○구 ○○로 ○○에 있는 ○○";
+  const rawV = fVictim.value.trim();
+  const v = rawV || "피해자 ○○○";
+  const vp = rawV ? (rawV.includes("(") ? rawV : rawV + "(남/여, 만나이)") : "피해자 ○○○(남/여, 만나이)";
+  const a = fAmount.value.trim() || "시가 합계 ○○만 원";
+  return tpl
+    .replaceAll("{T}", t)
+    .replaceAll("{S}은(는)", sWithTopic)
+    .replaceAll("{S}", sPlain)
+    .replaceAll("{P}", p)
+    .replaceAll("{VP}", vp)
+    .replaceAll("{V}", v)
+    .replaceAll("{A}", a);
+}
+
+function renderExamples() {
+  if (!currentCrime) return;
+  exList.innerHTML = "";
+  currentCrime.cases.forEach((c) => {
+    const card = document.createElement("div");
+    card.className = "ex-card";
+
+    const head = document.createElement("div");
+    head.className = "ex-head";
+    const lbl = document.createElement("span");
+    lbl.className = "ex-label";
+    lbl.textContent = "• " + c.label;
+    head.appendChild(lbl);
+
+    const body = document.createElement("div");
+    body.className = "ex-text";
+    const finalText = applyPlaceholders(c.text);
+    body.textContent = finalText;
+
+    const act = document.createElement("div");
+    act.className = "ex-actions";
+    const note = document.createElement("span");
+    note.className = "ex-note";
+    note.textContent = c.note || "";
+
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "📋 선택 · 복사";
+    btn.onclick = () => copyText(finalText, btn, body);
+
+    act.appendChild(note);
+    act.appendChild(btn);
+
+    card.appendChild(head);
+    card.appendChild(body);
+    card.appendChild(act);
+    exList.appendChild(card);
+  });
+}
+
+function openCrime(crime) {
+  currentCrime = crime;
+  mTitle.textContent = crime.name;
+  mLaw.textContent = `${crime.cat} · ${crime.law}`;
+  renderExamples();
+  modalBackdrop.classList.add("open");
+  const body = modalBackdrop.querySelector(".modal-body");
+  if (body) body.scrollTop = 0;
+  try {
+    if (!history.state || history.state.crimeId !== crime.id) {
+      history.pushState({ crimeId: crime.id }, "", "#" + crime.id);
+    }
+  } catch (_) {}
+}
+
+function closeModal(fromPop) {
+  if (!modalBackdrop.classList.contains("open")) return;
+  modalBackdrop.classList.remove("open");
+  currentCrime = null;
+  if (!fromPop) {
+    try {
+      if (history.state && history.state.crimeId) history.back();
+    } catch (_) {}
+  }
+}
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1700);
+}
+
+function copyText(text, btn, bodyEl) {
+  let ok = false;
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  try { ok = document.execCommand("copy"); } catch (_) {}
+  document.body.removeChild(ta);
+
+  if (bodyEl && window.getSelection) {
+    const sel = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(bodyEl);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  if (ok) {
+    const orig = btn.textContent;
+    btn.textContent = "✓ 복사됨";
+    btn.classList.add("copied");
+    showToast("복사되었습니다");
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove("copied");
+    }, 1400);
+  } else {
+    showToast("본문이 선택되었습니다 · 길게 눌러 복사하세요");
+  }
+}
+
+searchInput.addEventListener("input", () => {
+  query = searchInput.value.trim();
+  clearBtn.classList.toggle("show", query.length > 0);
+  renderGrid();
+});
+clearBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  query = "";
+  clearBtn.classList.remove("show");
+  renderGrid();
+  searchInput.focus();
+});
+
+fillToggle.addEventListener("click", () => {
+  const open = fillFields.classList.toggle("open");
+  fillArrow.textContent = open ? "▴" : "▾";
+});
+[fTime, fSuspect, fPlace, fVictim, fAmount].forEach(inp => {
+  inp.addEventListener("input", renderExamples);
+});
+fillReset.addEventListener("click", () => {
+  fTime.value = ""; fSuspect.value = ""; fPlace.value = "";
+  fVictim.value = ""; fAmount.value = "";
+  renderExamples();
+});
+
+mClose.addEventListener("click", () => closeModal(false));
+window.addEventListener("popstate", () => closeModal(true));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal(false);
+});
+
+renderCats();
+renderGrid();
+
+const birthInput = document.getElementById("birthInput");
+const ageResult = document.getElementById("ageResult");
+birthInput.addEventListener("input", () => {
+  const digits = birthInput.value.replace(/\D/g, "");
+  if (digits.length !== 6 && digits.length !== 8) {
+    ageResult.className = "age-result muted";
+    ageResult.textContent = "6·8자리 입력";
+    return;
+  }
+  const now = new Date();
+  const curY = now.getFullYear();
+  const curM = now.getMonth() + 1;
+  const curD = now.getDate();
+
+  let y, m, d;
+  if (digits.length === 6) {
+    const yy = parseInt(digits.slice(0, 2), 10);
+    y = yy <= (curY % 100) ? 2000 + yy : 1900 + yy;
+    m = parseInt(digits.slice(2, 4), 10);
+    d = parseInt(digits.slice(4, 6), 10);
+  } else {
+    y = parseInt(digits.slice(0, 4), 10);
+    m = parseInt(digits.slice(4, 6), 10);
+    d = parseInt(digits.slice(6, 8), 10);
+  }
+  if (m < 1 || m > 12 || d < 1 || d > 31 || y < 1900 || y > curY) {
+    ageResult.className = "age-result muted";
+    ageResult.textContent = "올바른 날짜를 입력해 주세요";
+    return;
+  }
+  const yeonAge = curY - y;
+  let manAge = curY - y;
+  if (curM < m || (curM === m && curD < d)) manAge -= 1;
+
+  let note = "";
+  if (manAge < 10) note = "범법소년(만10세 미만)";
+  else if (manAge < 14) note = "촉법소년(만14세 미만)";
+  else if (manAge < 19) note = "미성년(만19세 미만)";
+
+  ageResult.className = "age-result";
+  ageResult.innerHTML = "";
+  const txt = document.createElement("span");
+  txt.textContent = `만 ${manAge}세 · 연 ${yeonAge}세`;
+  ageResult.appendChild(txt);
+  if (note) {
+    const tag = document.createElement("span");
+    tag.className = "age-tag";
+    tag.textContent = note;
+    ageResult.appendChild(tag);
+  }
+});
+</script>
+</body>
+</html>
